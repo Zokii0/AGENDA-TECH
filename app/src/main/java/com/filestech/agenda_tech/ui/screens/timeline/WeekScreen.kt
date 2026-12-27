@@ -61,6 +61,7 @@ import com.filestech.agenda_tech.ui.util.MoreEventsLabel
 import com.filestech.agenda_tech.ui.util.holidayColor
 import com.filestech.agenda_tech.ui.util.onHolidayColor
 import com.filestech.agenda_tech.ui.util.rememberAppLocale
+import com.filestech.agenda_tech.ui.util.rememberSystemLocale
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -74,8 +75,9 @@ fun WeekScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val locale = rememberAppLocale()
-    // The first day of the week follows the language the screen is drawn in (see WeekViewModel.appLocale).
-    LaunchedEffect(locale) { viewModel.onLocaleChange(locale) }
+    // The first day of the week follows the phone's own locale (see WeekViewModel.appLocale), not the app's language.
+    val systemLocale = rememberSystemLocale()
+    LaunchedEffect(systemLocale) { viewModel.onLocaleChange(systemLocale) }
     val addTargetDate = state.days.firstOrNull { it.isToday }?.date ?: state.weekStart
     // Folded at first, so a busy week keeps its hours in view; kept from one week to the next.
     var allDayExpanded by rememberSaveable { mutableStateOf(false) }
