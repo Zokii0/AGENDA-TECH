@@ -46,7 +46,7 @@ class WeekViewModel @Inject constructor(
     private val zone: ZoneId get() = deviceZone.zone.value
 
     /**
-     * The language the screen is drawn in, sent by it ([onLocaleChange]): it decides the first day of
+     * The phone's own locale, sent by the screen ([onLocaleChange]): it decides the first day of
      * the week when the setting says "system", and the view model outlives a change of language.
      */
     private val appLocale = MutableStateFlow(Locale.getDefault())

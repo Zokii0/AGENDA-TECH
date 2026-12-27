@@ -73,7 +73,7 @@ class MonthViewModel @Inject constructor(
     private val zone: ZoneId get() = deviceZone.zone.value
 
     /**
-     * The language the screen is drawn in, which decides the first day of the week when the setting
+     * The phone's own locale, which decides the first day of the week when the setting
      * says "system". Sent by the screen ([onLocaleChange]) rather than read here once: the view model
      * outlives a change of the app's language, and the grid kept the old language's first day — a
      * German month starting on Sunday — while every label had already turned German.
