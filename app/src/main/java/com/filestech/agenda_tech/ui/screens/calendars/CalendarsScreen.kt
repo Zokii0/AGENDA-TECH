@@ -52,6 +52,7 @@ import com.filestech.agenda_tech.domain.model.CalendarColor
 import com.filestech.agenda_tech.ui.theme.BrandDanger
 import com.filestech.agenda_tech.ui.util.AddFab
 import com.filestech.agenda_tech.ui.util.ColorSwatches
+import com.filestech.agenda_tech.ui.util.appSwitchColors
 import com.filestech.agenda_tech.ui.util.displayName
 
 @Composable
@@ -192,6 +193,7 @@ internal fun CalendarRow(
         Switch(
             checked = calendar.isVisible,
             onCheckedChange = onToggleVisibility,
+            colors = appSwitchColors(),
             modifier = Modifier.semantics { contentDescription = showEvents },
         )
     }
