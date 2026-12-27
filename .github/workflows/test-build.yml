@@ -1,0 +1,41 @@
+name: Test build (fork only)
+
+# FORK ONLY. Builds a debug APK to install on a phone and uploads it as a downloadable artifact.
+# It must never be part of a pull request to the upstream repository.
+#
+# Run it from the Actions tab (Run workflow), or push a branch named `test-build/<anything>`.
+# The APK is under the run's "Artifacts". It installs next to the real app (applicationIdSuffix ".debug").
+# A debug key is generated on every run, so a newer APK cannot be installed over an older one:
+# uninstall "Agenda Tech (debug)" first.
+on:
+  push:
+    branches: ['test-build/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: agenda-tech-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
