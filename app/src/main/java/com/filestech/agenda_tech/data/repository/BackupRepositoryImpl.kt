@@ -5,6 +5,7 @@ import com.filestech.agenda_tech.data.local.db.AppDatabase
 import com.filestech.agenda_tech.data.local.db.dao.BackupDao
 import com.filestech.agenda_tech.data.local.db.dao.ReminderDao
 import com.filestech.agenda_tech.data.local.db.entity.ReminderEntity
+import com.filestech.agenda_tech.data.local.db.entity.RemovedImportEntity
 import com.filestech.agenda_tech.core.di.IoDispatcher
 import com.filestech.agenda_tech.domain.model.Calendar
 import com.filestech.agenda_tech.domain.model.Event
@@ -28,10 +29,17 @@ class BackupRepositoryImpl @Inject constructor(
             .mapValues { (_, rows) -> rows.map { it.minutesBefore }.sorted() }
     }
 
+    override suspend fun removedImportsByCalendarId(): Map<Long, Set<String>> = withContext(io) {
+        backupDao.getRemovedImports()
+            .groupBy({ it.calendarId }, { it.sourceUid })
+            .mapValues { (_, uids) -> uids.toSet() }
+    }
+
     override suspend fun replaceAll(
         calendars: List<Calendar>,
         events: List<Event>,
         remindersByEventId: Map<Long, List<Int>>,
+        removedImportsByCalendarId: Map<Long, Set<String>>,
     ) = withContext(io) {
         val now = System.currentTimeMillis()
         // Timestamps are restore-time, not export-time: created_at/updated_at are internal bookkeeping
@@ -52,13 +60,20 @@ class BackupRepositoryImpl @Inject constructor(
             }
             .toList()
 
+        val knownCalendarIds = calendars.mapTo(HashSet()) { it.id }
+        val removedRows = removedImportsByCalendarId
+            .filterKeys { it in knownCalendarIds } // same reason as the reminders above
+            .flatMap { (calendarId, uids) -> uids.map { RemovedImportEntity(calendarId, it) } }
+
         db.withTransaction {
             backupDao.deleteAllReminders()
             backupDao.deleteAllEvents()
+            backupDao.deleteAllRemovedImports()
             backupDao.deleteAllCalendars()
             backupDao.insertCalendars(calendarRows)
             backupDao.insertEvents(eventRows)
             backupDao.insertReminders(reminderRows)
+            backupDao.insertRemovedImports(removedRows)
         }
     }
 }

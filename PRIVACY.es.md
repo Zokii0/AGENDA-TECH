@@ -149,6 +149,10 @@ Desinstalar elimina la base de datos cifrada. (Tras una eliminación, el evento 
 la memoria RAM de la app — nunca en el almacenamiento — para que «Deshacer» pueda restaurarlo;
 desaparece de ella, a más tardar, al cerrar la app.)
 
+Un identificador sobrevive a un evento importado de un calendario del dispositivo: el que ese calendario le
+había dado, conservado en la base de datos cifrada para que la siguiente importación no devuelva el evento.
+No contiene título, fecha ni ningún otro contenido, y desaparece con el calendario importado.
+
 ## Menores
 
 La app no recoge datos y es apta para todos los públicos.

@@ -2,6 +2,7 @@ package com.filestech.agenda_tech.domain.backup
 
 import com.filestech.agenda_tech.core.text.BidiSanitizer
 import com.filestech.agenda_tech.core.time.TimeZones
+import com.filestech.agenda_tech.domain.device.DeviceEventMapper
 import com.filestech.agenda_tech.domain.model.Calendar
 import com.filestech.agenda_tech.domain.model.CalendarColor
 import com.filestech.agenda_tech.domain.model.Event
@@ -56,19 +57,23 @@ object BackupCodec {
         events: List<Event>,
         remindersByEventId: Map<Long, List<Int>>,
         exportedAtUtcMillis: Long,
+        removedImportsByCalendarId: Map<Long, Set<String>> = emptyMap(),
     ): BackupPayload = BackupPayload(
         exportedAtUtcMillis = exportedAtUtcMillis,
-        calendars = calendars.map { it.toBackup() },
+        calendars = calendars.map { it.toBackup(removedImportsByCalendarId[it.id].orEmpty()) },
         events = events.map { it.toBackup(remindersByEventId[it.id].orEmpty()) },
     )
 
-    private fun Calendar.toBackup() = BackupCalendar(
+    private fun Calendar.toBackup(removedSourceUids: Set<String>) = BackupCalendar(
         id = id,
         name = name,
         colorRaw = color.rawValue,
         isVisible = isVisible,
         isDefault = isDefault,
         sourceId = sourceId,
+        // A row number means something on this phone only. Restored on another, it would name whichever event
+        // holds that number there, and the import would leave that one out without a word.
+        removedSourceUids = removedSourceUids.filterNot(DeviceEventMapper::isRowIdUid).sorted(),
     )
 
     private fun Event.toBackup(reminderMinutes: List<Int>) = BackupEvent(

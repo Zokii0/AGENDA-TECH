@@ -17,7 +17,7 @@ data class EventStatsRow(
 )
 
 @Dao
-interface EventDao {
+interface EventDao : EventDeletionDao {
 
     /**
      * Candidate events for occurrence expansion over `[windowStartUtcMillis, windowEndUtcMillis)`:
@@ -147,9 +147,6 @@ interface EventDao {
      */
     @Query("SELECT id, address, postal_code, city, gps_coordinates FROM events WHERE id IN (:ids)")
     suspend fun placeDetailsByIds(ids: List<Long>): List<PlaceDetailsRow>
-
-    @Query("DELETE FROM events WHERE id = :id")
-    suspend fun delete(id: Long)
 
     @Query("SELECT COUNT(*) FROM events")
     suspend fun count(): Int

@@ -474,7 +474,7 @@
     <string name="device_import_rationale">Agenda Tech może skopiować wydarzenia zsynchronizowane już na tym telefonie (kalendarze Google, Exchange, lokalne). Odczytuje je tylko lokalnie – bez dostępu do Internetu i bez łączenia się z twoim kontem.</string>
     <string name="device_import_grant">Zezwól na dostęp do kalendarza</string>
     <string name="device_import_oneway_title">Kopia, a nie synchronizacja</string>
-    <string name="device_import_oneway_body">Twoje wydarzenia są kopiowane tutaj. Nic nie jest zapisywane z powrotem: wydarzenie utworzone w Agenda Tech zostaje w Agenda Tech i nie pojawi się w Google. Import możesz powtórzyć w dowolnej chwili – odświeża dane i nie tworzy duplikatów.</string>
+    <string name="device_import_oneway_body">Twoje wydarzenia są kopiowane tutaj. Nic nie jest zapisywane z powrotem: wydarzenie utworzone w Agenda Tech zostaje w Agenda Tech i nie pojawi się w Google. Import możesz powtórzyć w dowolnej chwili – odświeża dane i nie tworzy duplikatów. Wydarzenie usunięte tutaj nie wróci; aby odzyskać wszystko, usuń zaimportowane kalendarze i zaimportuj je ponownie.</string>
     <string name="device_import_pick">Wybierz kalendarze do zaimportowania:</string>
     <string name="device_import_fallback_name">Zaimportowany kalendarz</string>
     <string name="device_import_empty">Na tym urządzeniu nie znaleziono żadnego kalendarza.</string>

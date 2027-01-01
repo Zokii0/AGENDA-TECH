@@ -233,6 +233,11 @@ Exchange, local calendars) through the Android Calendar Provider (`CalendarContr
   duplicating everything. This is NOT a two-way sync: an event deleted at the source is not removed
   (additive import). Caveat: an event created offline and not yet synced server-side may be inserted
   again once, on the first `rowid → _sync_id` pass. VALARM is out of scope (as for the `.ics` import).
+- **What the user removed stays removed.** Deleting an imported event, or moving it to another calendar,
+  records its `source_uid` in `removed_imports` (encrypted like the rest; the identifier alone, no title
+  or date), and the next import leaves it out. Undoing the deletion lifts the record, deleting the
+  imported calendar removes it (foreign key). The `.atbak` backup carries it, except the `rowid:`
+  form, a row number that would name another event on another phone.
 
 ## Imported content and recurrence expansion
 

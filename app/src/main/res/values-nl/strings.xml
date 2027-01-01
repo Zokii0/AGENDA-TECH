@@ -450,7 +450,7 @@
     <string name="device_import_rationale">Agenda Tech kan afspraken kopiëren die al op deze telefoon zijn gesynchroniseerd (Google, Exchange, lokale kalenders). De app leest ze alleen lokaal — geen internettoegang, geen verbinding met je account.</string>
     <string name="device_import_grant">Toegang tot kalender toestaan</string>
     <string name="device_import_oneway_title">Een kopie, geen synchronisatie</string>
-    <string name="device_import_oneway_body">Je afspraken worden hierheen gekopieerd. Er wordt nooit iets teruggeschreven: een afspraak die je in Agenda Tech maakt, blijft in Agenda Tech en verschijnt niet in Google. Kom terug en importeer opnieuw wanneer je wilt — dat werkt alles bij zonder dubbele afspraken te maken.</string>
+    <string name="device_import_oneway_body">Je afspraken worden hierheen gekopieerd. Er wordt nooit iets teruggeschreven: een afspraak die je in Agenda Tech maakt, blijft in Agenda Tech en verschijnt niet in Google. Kom terug en importeer opnieuw wanneer je wilt — dat werkt alles bij zonder dubbele afspraken te maken. Een afspraak die je hier verwijdert, blijft verwijderd; wil je alles terug, verwijder dan de geïmporteerde kalenders en importeer opnieuw.</string>
     <string name="device_import_pick">Kies de kalenders die je wilt importeren:</string>
     <string name="device_import_fallback_name">Geïmporteerde kalender</string>
     <string name="device_import_empty">Geen kalender gevonden op dit apparaat.</string>

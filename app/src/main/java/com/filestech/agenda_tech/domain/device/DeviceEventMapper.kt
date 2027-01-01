@@ -26,6 +26,7 @@ import java.time.format.DateTimeFormatter
  */
 object DeviceEventMapper {
 
+    private const val ROW_ID_PREFIX = "rowid:"
     private const val DEFAULT_DURATION_MILLIS = 60L * 60 * 1000 // 1h when nothing else is known
 
     // Les bornes des durées pathologiques (un agenda tiers peut en porter) vivent desormais dans
@@ -99,7 +100,10 @@ object DeviceEventMapper {
      * pushed). The import matches on this form too, to catch the `rowid → sync-id` transition and
      * avoid re-inserting the event once it finally syncs.
      */
-    fun rowIdUid(eventRowId: Long): String = "rowid:$eventRowId"
+    fun rowIdUid(eventRowId: Long): String = "$ROW_ID_PREFIX$eventRowId"
+
+    /** True for a uid of that fallback form: a row number of this phone's calendar storage, and only of it. */
+    fun isRowIdUid(uid: String): Boolean = uid.startsWith(ROW_ID_PREFIX)
 
     /** Nearest colour in the closed palette to a device ARGB (Euclidean in RGB); DEFAULT if null. */
     fun nearestColor(argb: Int?): CalendarColor {

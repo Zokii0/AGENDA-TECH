@@ -252,6 +252,12 @@ C'est la **seule** permission dangereuse de l'app, et elle **ne trahit pas** la 
   supprimé à la source n'est pas retiré (import additif). Réserve : un événement créé hors-ligne et
   pas encore synchronisé côté serveur peut être ré-inséré une fois au premier passage `rowid → _sync_id`.
   VALARM hors périmètre (comme l'import `.ics`).
+- **Ce que l'utilisateur a retiré reste retiré.** Supprimer un événement importé, ou le déplacer vers un
+  autre calendrier, inscrit son `source_uid` dans `removed_imports` (chiffrée comme le reste ;
+  l'identifiant seul, ni titre ni date), et l'import suivant le laisse de côté. Annuler la suppression
+  lève l'inscription, supprimer le calendrier importé l'efface (clé étrangère). La sauvegarde `.atbak`
+  la porte, sauf la forme `rowid:`, un numéro de ligne qui désignerait un autre événement sur un autre
+  téléphone.
 
 ## Contenu importé et expansion des récurrences
 

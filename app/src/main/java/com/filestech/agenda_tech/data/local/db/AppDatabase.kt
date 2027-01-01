@@ -10,6 +10,7 @@ import com.filestech.agenda_tech.data.local.db.dao.ReminderDao
 import com.filestech.agenda_tech.data.local.db.entity.CalendarEntity
 import com.filestech.agenda_tech.data.local.db.entity.EventEntity
 import com.filestech.agenda_tech.data.local.db.entity.ReminderEntity
+import com.filestech.agenda_tech.data.local.db.entity.RemovedImportEntity
 
 /**
  * The SQLCipher-encrypted Room database. Built by [DatabaseFactory] with the passphrase held by
@@ -23,6 +24,7 @@ import com.filestech.agenda_tech.data.local.db.entity.ReminderEntity
         CalendarEntity::class,
         EventEntity::class,
         ReminderEntity::class,
+        RemovedImportEntity::class,
     ],
 )
 @TypeConverters(AgendaEnumConverters::class)
@@ -44,6 +46,7 @@ abstract class AppDatabase : RoomDatabase() {
         // v7 (birthdays): events.kind — 0 ordinary, 1 birthday. NOT NULL DEFAULT 0, additive.
         // v8 (monthly by position): events.rrule_monthly_ordinal + rrule_monthly_weekday, both nullable;
         //    null reads as the day number, what every monthly row meant before. Additive.
-        const val SCHEMA_VERSION = 8
+        // v9 (removed imports): new table removed_imports — what the device import must not bring back.
+        const val SCHEMA_VERSION = 9
     }
 }

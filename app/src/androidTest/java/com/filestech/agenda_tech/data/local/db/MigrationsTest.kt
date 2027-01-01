@@ -7,6 +7,7 @@ import com.filestech.agenda_tech.core.crypto.AeadCipher
 import com.filestech.agenda_tech.core.crypto.KeystoreManager
 import com.filestech.agenda_tech.core.prefs.MigrationTrace
 import com.filestech.agenda_tech.core.time.TimeZones
+import com.filestech.agenda_tech.data.local.db.entity.RemovedImportEntity
 import com.filestech.agenda_tech.data.repository.toDomain
 import com.filestech.agenda_tech.data.repository.toEntity
 import com.filestech.agenda_tech.domain.model.EventKind
@@ -24,7 +25,7 @@ import java.io.File
 import java.time.ZoneId
 
 /**
- * The seven Room migrations (v1 → v8), driven through the **real** production path.
+ * The eight Room migrations (v1 → v9), driven through the **real** production path.
  *
  * ## Why this test exists
  *
@@ -275,6 +276,27 @@ class MigrationsTest {
         }
     }
 
+    /**
+     * v9 adds a table and touches no row: the agenda written at v7 is still there, and the table takes a row
+     * that leaves with its calendar. Room's own check compares its columns, keys and foreign key.
+     */
+    @Test
+    fun theRemovedImportsTableIsAddedEmptyAndFollowsItsCalendar() {
+        seedVersion7Database()
+
+        factory.build(context).apply {
+            runBlocking {
+                assertThat(eventDao().getById(1)).isNotNull()
+                assertThat(backupDao().getRemovedImports()).isEmpty()
+                backupDao().insertRemovedImports(listOf(RemovedImportEntity(calendarId = 1, sourceUid = "a")))
+                assertThat(eventDao().removedImportUids(1)).containsExactly("a")
+                calendarDao().delete(1)
+                assertThat(backupDao().getRemovedImports()).isEmpty()
+            }
+            close()
+        }
+    }
+
     /** The chain must land on the version the app declares, or the next upgrade replays it. */
     @Test
     fun theUserVersionIsStampedAtTheSchemaVersionTheAppDeclares() {
@@ -340,7 +362,7 @@ class MigrationsTest {
             openHelper.readableDatabase
                 .query("SELECT name FROM sqlite_master WHERE type = 'table'")
                 .use { cursor -> while (cursor.moveToNext()) tables += cursor.getString(0) }
-            assertThat(tables).containsAtLeast("calendars", "events", "reminders")
+            assertThat(tables).containsAtLeast("calendars", "events", "reminders", "removed_imports")
             close()
         }
     }

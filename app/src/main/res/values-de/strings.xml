@@ -441,7 +441,7 @@
     <string name="device_import_rationale">Agenda Tech kann Termine kopieren, die schon auf dieses Telefon synchronisiert sind (Google, Exchange, lokale Kalender). Sie werden nur lokal gelesen — kein Internetzugriff, keine Verbindung zu Ihrem Konto.</string>
     <string name="device_import_grant">Kalenderzugriff erlauben</string>
     <string name="device_import_oneway_title">Eine Kopie, keine Synchronisierung</string>
-    <string name="device_import_oneway_body">Ihre Termine werden hierher kopiert. Es wird nie etwas zurückgeschrieben: Ein Termin, den Sie in Agenda Tech anlegen, bleibt in Agenda Tech und erscheint nicht bei Google. Kommen Sie jederzeit zurück und importieren Sie erneut — das aktualisiert, ohne Duplikate anzulegen.</string>
+    <string name="device_import_oneway_body">Ihre Termine werden hierher kopiert. Es wird nie etwas zurückgeschrieben: Ein Termin, den Sie in Agenda Tech anlegen, bleibt in Agenda Tech und erscheint nicht bei Google. Kommen Sie jederzeit zurück und importieren Sie erneut — das aktualisiert, ohne Duplikate anzulegen. Ein Termin, den Sie hier löschen, bleibt gelöscht; um alles zurückzuholen, löschen Sie die importierten Kalender und importieren Sie erneut.</string>
     <string name="device_import_pick">Wählen Sie die zu importierenden Kalender:</string>
     <string name="device_import_fallback_name">Importierter Kalender</string>
     <string name="device_import_empty">Auf diesem Gerät wurde kein Kalender gefunden.</string>

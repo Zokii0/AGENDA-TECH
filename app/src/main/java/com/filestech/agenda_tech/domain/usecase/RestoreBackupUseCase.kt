@@ -84,6 +84,7 @@ class RestoreBackupUseCase @Inject constructor(
                     remindersByEventId = payload.events
                         .filter { it.reminderMinutes.isNotEmpty() }
                         .associate { it.id to it.reminderMinutes },
+                    removedImportsByCalendarId = payload.calendars.associate { it.id to it.removedSourceUids.toSet() },
                 ),
             )
         }
@@ -168,7 +169,12 @@ class RestoreBackupUseCase @Inject constructor(
     }
 
     private suspend fun write(decoded: Decoded): Outcome<Result> = try {
-        backupRepository.replaceAll(decoded.calendars, decoded.events, decoded.remindersByEventId)
+        backupRepository.replaceAll(
+            calendars = decoded.calendars,
+            events = decoded.events,
+            remindersByEventId = decoded.remindersByEventId,
+            removedImportsByCalendarId = decoded.removedImportsByCalendarId,
+        )
         Outcome.Success(
             Result(
                 calendars = decoded.calendars.size,
@@ -184,5 +190,6 @@ class RestoreBackupUseCase @Inject constructor(
         val calendars: List<Calendar>,
         val events: List<Event>,
         val remindersByEventId: Map<Long, List<Int>>,
+        val removedImportsByCalendarId: Map<Long, Set<String>>,
     )
 }

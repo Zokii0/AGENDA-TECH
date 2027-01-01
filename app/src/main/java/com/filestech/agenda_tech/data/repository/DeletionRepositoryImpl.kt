@@ -28,7 +28,10 @@ class DeletionRepositoryImpl @Inject constructor(
             // events by id. The ids are free — AUTOINCREMENT never hands a deleted one out again — and
             // `insertNew` refuses rather than overwrites if one were not. `created_at` is the restore's
             // time: internal bookkeeping, as for a backup restore.
-            deleted.events.forEach { eventDao.insertNew(it.toEntity(createdAt = now, updatedAt = now)) }
+            deleted.events.forEach { event ->
+                eventDao.insertNew(event.toEntity(createdAt = now, updatedAt = now))
+                event.sourceUid?.let { eventDao.forgetRemovedImport(event.calendarId, it) }
+            }
 
             // Fresh reminder ids, as a backup restore does: nothing names a reminder by its id.
             deleted.reminderMinutesByEventId.forEach { (eventId, minutes) ->

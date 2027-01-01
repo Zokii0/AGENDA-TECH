@@ -2,10 +2,12 @@ package com.filestech.agenda_tech.data.local.db.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.filestech.agenda_tech.data.local.db.entity.CalendarEntity
 import com.filestech.agenda_tech.data.local.db.entity.EventEntity
 import com.filestech.agenda_tech.data.local.db.entity.ReminderEntity
+import com.filestech.agenda_tech.data.local.db.entity.RemovedImportEntity
 
 /**
  * The restore path: wipe the agenda and rewrite it from a backup file.
@@ -29,6 +31,9 @@ interface BackupDao {
     @Query("DELETE FROM events")
     suspend fun deleteAllEvents()
 
+    @Query("DELETE FROM removed_imports")
+    suspend fun deleteAllRemovedImports()
+
     @Query("DELETE FROM calendars")
     suspend fun deleteAllCalendars()
 
@@ -40,4 +45,11 @@ interface BackupDao {
 
     @Insert
     suspend fun insertReminders(rows: List<ReminderEntity>)
+
+    /** IGNORE: a file naming the same identifier twice says the same thing twice. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertRemovedImports(rows: List<RemovedImportEntity>)
+
+    @Query("SELECT * FROM removed_imports ORDER BY calendar_id, source_uid")
+    suspend fun getRemovedImports(): List<RemovedImportEntity>
 }

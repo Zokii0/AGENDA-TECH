@@ -314,6 +314,79 @@ class ImportDeviceEventsUseCaseTest {
     }
 
     @Test
+    fun `an event deleted here does not come back at the next import`() = runTest {
+        // Issue #110: a holiday calendar whose unwanted days returned at every import.
+        devices.events = listOf(deviceEvent(uid = "a", deviceId = 1, title = "Gardé"), deviceEvent(uid = "b", deviceId = 2))
+        import(DEVICE_CAL_ID)
+        events.delete(events.rows.values.single { it.sourceUid == "b" }.id)
+
+        val result = import(DEVICE_CAL_ID)
+
+        assertThat(events.rows.values.map { it.title }).containsExactly("Gardé")
+        assertThat(result.events).isEqualTo(1)
+    }
+
+    @Test
+    fun `an event deleted before its account synced does not come back once it has a sync id`() = runTest {
+        devices.events = listOf(deviceEvent(uid = DeviceEventMapper.rowIdUid(42), deviceId = 42))
+        import(DEVICE_CAL_ID)
+        events.delete(events.rows.keys.single())
+
+        devices.events = listOf(deviceEvent(uid = "server-sync-id", deviceId = 42))
+        import(DEVICE_CAL_ID)
+
+        assertThat(events.rows).isEmpty()
+    }
+
+    @Test
+    fun `an event moved to another calendar is not imported a second time`() = runTest {
+        devices.events = listOf(deviceEvent(uid = "a", deviceId = 1))
+        import(DEVICE_CAL_ID)
+        val imported = events.rows.values.single()
+        val own = calendars.upsert(Calendar(name = "Perso"))
+        events.upsert(imported.copy(calendarId = own))
+
+        import(DEVICE_CAL_ID)
+        assertThat(events.rows.values.single().calendarId).isEqualTo(own)
+
+        // Moved back, it is the import's again: refreshed in place.
+        events.upsert(imported)
+        devices.events = listOf(deviceEvent(uid = "a", deviceId = 1, title = "Après"))
+        import(DEVICE_CAL_ID)
+        assertThat(events.rows.values.single().title).isEqualTo("Après")
+    }
+
+    @Test
+    fun `an occurrence deleted from an imported series stays deleted, and the source's own exclusions count`() = runTest {
+        devices.events = listOf(deviceEvent(uid = "a", deviceId = 1, title = "Avant", rrule = "FREQ=WEEKLY"))
+        import(DEVICE_CAL_ID)
+        val id = events.rows.keys.single()
+        events.excludeOccurrence(id, 1_700_604_800_000L, deleteId = null)
+
+        devices.events = listOf(
+            deviceEvent(uid = "a", deviceId = 1, title = "Après", rrule = "FREQ=WEEKLY").copy(exDate = "20231128T221320Z"),
+        )
+        import(DEVICE_CAL_ID)
+        import(DEVICE_CAL_ID) // and again: the list does not grow
+
+        val after = events.rows.getValue(id)
+        assertThat(after.title).isEqualTo("Après")
+        assertThat(after.recurrence!!.exDatesUtcMillis).containsExactly(1_700_604_800_000L, 1_701_209_600_000L)
+    }
+
+    @Test
+    fun `a removed event that repeats by a rule taken as its first date is not counted`() = runTest {
+        devices.events = listOf(deviceEvent(uid = "a", deviceId = 1, rrule = "FREQ=HOURLY"))
+        import(DEVICE_CAL_ID)
+        events.delete(events.rows.keys.single())
+
+        val result = import(DEVICE_CAL_ID)
+
+        assertThat(result.firstDateOnly).isEqualTo(0)
+        assertThat(result.failedCalendars).isEqualTo(0)
+    }
+
+    @Test
     fun `an import that fits reports no truncation`() = runTest {
         // L'autre moitié, sans quoi « toujours vrai » passerait le test précédent.
         devices.events = listOf(deviceEvent(uid = "a", deviceId = 1))
