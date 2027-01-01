@@ -15,7 +15,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ import com.filestech.agenda_tech.R
 import com.filestech.agenda_tech.ui.CalendarScaffold
 import com.filestech.agenda_tech.ui.navigation.CalendarView
 import com.filestech.agenda_tech.ui.util.AddFab
+import com.filestech.agenda_tech.ui.util.TodayButton
 import com.filestech.agenda_tech.ui.util.rememberAppLocale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -54,7 +54,7 @@ fun DayScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = viewModel::onToday) { Text(stringResource(R.string.month_today)) }
+                    TodayButton(onClick = viewModel::onToday)
                     IconButton(onClick = viewModel::onNextDay) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.day_next))
                     }
