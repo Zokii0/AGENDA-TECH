@@ -123,7 +123,13 @@ class EventRepositoryImpl @Inject constructor(
             } else {
                 event
             }
-            dao.upsert(kept.toEntity(createdAt = createdAt, updatedAt = now))
+            // Moved to another calendar, an imported event leaves the one the import looks in: unrecorded,
+            // the next import found nothing there and added it again, beside the moved one.
+            val moved = existing != null && existing.calendarId != kept.calendarId
+            if (moved) dao.rememberRemovedImport(event.id)
+            val written = dao.upsert(kept.toEntity(createdAt = createdAt, updatedAt = now))
+            if (moved) kept.sourceUid?.let { dao.forgetRemovedImport(kept.calendarId, it) }
+            written
         }
         // Room's @Upsert returns the new rowid on INSERT but **-1 on UPDATE**. The contract above
         // promises "the event's id", so answer that — never hand a caller the raw DAO value.
@@ -190,6 +196,10 @@ class EventRepositoryImpl @Inject constructor(
         dao.sourceUidRows(calendarId)
             .groupBy({ it.sourceUid }, { it.id })
             .mapValues { (_, ids) -> ids.sorted() }
+    }
+
+    override suspend fun removedImportUids(calendarId: Long): Set<String> = withContext(io) {
+        dao.removedImportUids(calendarId).toSet()
     }
 
     override suspend fun delete(id: Long) = withContext(io) {

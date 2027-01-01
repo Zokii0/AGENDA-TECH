@@ -148,6 +148,10 @@ l'appareil. La désinstallation supprime la base chiffrée. (Après une suppress
 un moment dans la mémoire vive de l'application — jamais sur le stockage — pour que « Annuler »
 puisse le rétablir ; il en disparaît au plus tard à la fermeture de l'application.)
 
+Un identifiant survit à un événement importé d'un calendrier de l'appareil : celui que ce calendrier lui avait
+donné, conservé dans la base chiffrée pour que l'import suivant ne ramène pas l'événement. Il ne contient ni
+titre, ni date, ni aucun autre contenu, et disparaît avec le calendrier importé.
+
 ## Enfants
 
 L'application ne collecte aucune donnée et convient à tous les publics.

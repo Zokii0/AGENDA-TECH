@@ -4,6 +4,7 @@ import com.filestech.agenda_tech.core.crypto.wipe
 import com.filestech.agenda_tech.domain.backup.AutoBackupSecret
 import com.filestech.agenda_tech.domain.backup.AutoBackupTarget
 import com.filestech.agenda_tech.domain.backup.StoredFile
+import com.filestech.agenda_tech.domain.ics.ICS_SOURCE_PREFIX
 import com.filestech.agenda_tech.domain.ics.newIcsSourceUid
 import com.filestech.agenda_tech.domain.model.AgendaStats
 import com.filestech.agenda_tech.domain.model.Calendar
@@ -165,8 +166,21 @@ internal class FakeEventRepository : EventRepository {
     var onRowRemoved: (Long) -> Unit = {}
 
     private fun remove(id: Long) {
+        rememberRemovedImport(id)
         if (rows.remove(id) != null) onRowRemoved(id)
     }
+
+    /** Calendar id → source uids, like the `removed_imports` table. */
+    val removedImports = mutableMapOf<Long, MutableSet<String>>()
+
+    /** Mirrors the DAO's query, bar the join on the calendar, which this double does not hold. */
+    private fun rememberRemovedImport(id: Long) {
+        val row = rows[id] ?: return
+        val uid = row.sourceUid?.takeUnless { it.startsWith(ICS_SOURCE_PREFIX) } ?: return
+        removedImports.getOrPut(row.calendarId) { mutableSetOf() } += uid
+    }
+
+    override suspend fun removedImportUids(calendarId: Long): Set<String> = removedImports[calendarId].orEmpty()
 
     override suspend fun deleteOverridesForParent(parentId: Long) {
         rows.values.filter { it.recurrenceParentId == parentId }.forEach { remove(it.id) }
@@ -208,8 +222,12 @@ internal class FakeEventRepository : EventRepository {
     /** Mirrors EventRepositoryImpl: an update given no source uid keeps the one the row holds. */
     override suspend fun upsert(event: Event): Long {
         val id = if (event.id == 0L) nextId++ else event.id
-        val held = rows[id]?.sourceUid
-        rows[id] = event.copy(id = id, sourceUid = event.sourceUid ?: held)
+        val existing = rows[id]
+        val moved = existing != null && existing.calendarId != event.calendarId
+        if (moved) rememberRemovedImport(id)
+        val written = event.copy(id = id, sourceUid = event.sourceUid ?: existing?.sourceUid)
+        rows[id] = written
+        if (moved) removedImports[written.calendarId]?.remove(written.sourceUid)
         return id
     }
 
@@ -268,14 +286,17 @@ internal class FakeBackupRepository : BackupRepository {
     val calendars = mutableListOf<Calendar>()
     val events = mutableListOf<Event>()
     val reminders = mutableMapOf<Long, List<Int>>()
+    val removedImports = mutableMapOf<Long, Set<String>>()
     var failOnWrite = false
 
     override suspend fun reminderMinutesByEventId(): Map<Long, List<Int>> = reminders.toMap()
+    override suspend fun removedImportsByCalendarId(): Map<Long, Set<String>> = removedImports.toMap()
 
     override suspend fun replaceAll(
         calendars: List<Calendar>,
         events: List<Event>,
         remindersByEventId: Map<Long, List<Int>>,
+        removedImportsByCalendarId: Map<Long, Set<String>>,
     ) {
         if (failOnWrite) error("simulated storage failure")
         val knownEventIds = events.mapTo(HashSet()) { it.id }
@@ -283,6 +304,8 @@ internal class FakeBackupRepository : BackupRepository {
         this.events.clear(); this.events.addAll(events)
         this.reminders.clear()
         this.reminders.putAll(remindersByEventId.filterKeys { it in knownEventIds })
+        this.removedImports.clear()
+        this.removedImports.putAll(removedImportsByCalendarId.filterValues { it.isNotEmpty() })
     }
 }
 

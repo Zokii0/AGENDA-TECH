@@ -112,6 +112,19 @@ class BackupRoundTripTest {
     // --- Envelope version: a build up to 1.3.4 must refuse what it would restore wrong -------------
 
     @Test
+    fun `what the import must not bring back survives a restore, this phone's row numbers excepted`() = runTest {
+        seedAgenda()
+        val calendarId = calendarRepo.stored.first().id
+        backupRepo.removedImports[calendarId] = setOf("sync-b", "sync-a", "rowid:42")
+        val file = exportBytes()
+        backupRepo.removedImports.clear()
+
+        assertThat(restore(password(), file)).isInstanceOf(Outcome.Success::class.java)
+
+        assertThat(backupRepo.removedImports).containsExactly(calendarId, setOf("sync-a", "sync-b"))
+    }
+
+    @Test
     fun `an agenda without a monthly position is written as version 1, which older builds read`() = runTest {
         seedAgenda()
 

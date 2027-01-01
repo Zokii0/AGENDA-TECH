@@ -12,6 +12,9 @@ interface BackupRepository {
     /** Every reminder in the agenda, as (event id → minutes-before), for the export snapshot. */
     suspend fun reminderMinutesByEventId(): Map<Long, List<Int>>
 
+    /** What the device import must not bring back (calendar id → source uids), for the export snapshot. */
+    suspend fun removedImportsByCalendarId(): Map<Long, Set<String>>
+
     /**
      * Wipes the agenda and rewrites it from a backup, **atomically**: either the whole file lands or
      * nothing changes. A restore that half-succeeds would leave the user with neither their old
@@ -23,5 +26,6 @@ interface BackupRepository {
         calendars: List<Calendar>,
         events: List<Event>,
         remindersByEventId: Map<Long, List<Int>>,
+        removedImportsByCalendarId: Map<Long, Set<String>>,
     )
 }

@@ -149,6 +149,10 @@ disinstallazione elimina il database cifrato. (Dopo un'eliminazione, l'evento re
 nella memoria RAM dell'app — mai nello spazio di archiviazione — perché «Annulla» possa
 ripristinarlo; ne scompare al più tardi alla chiusura dell'app.)
 
+Un identificatore sopravvive a un evento importato da un calendario del dispositivo: quello che tale
+calendario gli aveva dato, conservato nel database cifrato affinché l'importazione successiva non riporti
+l'evento. Non contiene titolo, data né altri contenuti, e scompare con il calendario importato.
+
 ## Minori
 
 L'app non raccoglie dati ed è adatta a tutti.

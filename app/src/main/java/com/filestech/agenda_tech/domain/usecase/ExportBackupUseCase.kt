@@ -52,6 +52,7 @@ class ExportBackupUseCase @Inject constructor(
                 events = eventRepository.getAll(),
                 remindersByEventId = backupRepository.reminderMinutesByEventId(),
                 exportedAtUtcMillis = nowUtcMillis,
+                removedImportsByCalendarId = backupRepository.removedImportsByCalendarId(),
             )
         } catch (t: Throwable) {
             password.wipe()

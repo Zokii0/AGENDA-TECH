@@ -15,6 +15,13 @@ versions selon [SemVer](https://semver.org/lang/fr/).
 
 ### Fixed
 
+- **An imported event deleted in the app no longer comes back at the next import** from the device calendar
+  (#110, reported by Zokii0). The import found no row under its identifier and added it again. It now
+  remembers what was removed, identifier only. Two neighbours of the same defect, found on the way: an
+  **occurrence** deleted from an imported series came back (and one moved in the app was drawn twice), and
+  an imported event **moved to another calendar** was imported a second time. Undoing the deletion forgets
+  it, deleting the imported calendars gives a clean start, and the encrypted backup carries the list.
+  Events deleted before this version come back once more. Database version 9, purely additive.
 - **"First day of week: Automatic" follows the phone's region**, not the app's language (#109, by Zokii0).
   On a phone set to Serbian then English (US), Android hands the app the English it is translated into
   first, and the week started on Sunday. The phone's own locale is now read from Android's locale service,

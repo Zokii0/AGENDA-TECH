@@ -38,6 +38,13 @@ data class BackupCalendar(
     val isDefault: Boolean,
     /** Link to the device calendar it was imported from, so a re-import stays idempotent after restore. */
     val sourceId: String? = null,
+    /**
+     * Source uids of the events the user deleted from this imported calendar, or moved out of it: without
+     * them, the first import after a restore brought every one back. Added without bumping
+     * [BackupPayload.FORMAT_VERSION], the way [BackupEvent.kindRaw] was: an older file has none, and an older
+     * build skips the key and imports as it always did.
+     */
+    val removedSourceUids: List<String> = emptyList(),
 )
 
 @Serializable
