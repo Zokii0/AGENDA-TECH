@@ -204,14 +204,14 @@ class MonthCellsTest {
     }
 
     @Test
-    fun `the first day of the week follows the language the screen is drawn in`() = runTest(dispatcher) {
-        // First day set to "system", the app switched from American English to German while open: the
-        // labels turned German and the grid kept starting on Sunday (measured on the Android 14 emulator).
+    fun `the first day of the week follows the phone's region while the month is open`() = runTest(dispatcher) {
+        // First day set to "system", the phone switched from the United States to Germany with the month
+        // open: read once, the grid kept starting on Sunday (measured on the Android 14 emulator).
         val vm = viewModel()
 
-        vm.onLocaleChange(Locale.US)
+        vm.onSystemLocaleChange(Locale.US)
         assertThat(vm.state(testScheduler).firstDayOfWeek).isEqualTo(DayOfWeek.SUNDAY)
-        vm.onLocaleChange(Locale.GERMANY)
+        vm.onSystemLocaleChange(Locale.GERMANY)
         assertThat(vm.state(testScheduler).firstDayOfWeek).isEqualTo(DayOfWeek.MONDAY)
     }
 

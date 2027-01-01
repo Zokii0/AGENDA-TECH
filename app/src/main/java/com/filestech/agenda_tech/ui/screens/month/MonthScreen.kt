@@ -106,6 +106,7 @@ import com.filestech.agenda_tech.ui.util.LocalDeviceZone
 import com.filestech.agenda_tech.ui.util.lightLineColor
 import com.filestech.agenda_tech.ui.util.openMapLink
 import com.filestech.agenda_tech.ui.util.rememberAppLocale
+import com.filestech.agenda_tech.ui.util.rememberSystemLocale
 import com.filestech.agenda_tech.ui.util.withFirstDateOnly
 import java.time.DayOfWeek
 import java.time.Instant
@@ -143,9 +144,9 @@ fun MonthScreen(
     val icsBusy by icsViewModel.busy.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // The first day of the week follows the language the screen is drawn in (see MonthViewModel.appLocale).
-    val appLocale = rememberAppLocale()
-    LaunchedEffect(appLocale) { viewModel.onLocaleChange(appLocale) }
+    // The first day of the week follows the phone's own locale (see MonthViewModel.systemLocale), not the app's language.
+    val systemLocale = rememberSystemLocale()
+    LaunchedEffect(systemLocale) { viewModel.onSystemLocaleChange(systemLocale) }
 
     val exportLauncher = rememberAppResultLauncher(
         ActivityResultContracts.CreateDocument("text/calendar"),

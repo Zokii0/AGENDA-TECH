@@ -46,15 +46,15 @@ class WeekViewModel @Inject constructor(
     private val zone: ZoneId get() = deviceZone.zone.value
 
     /**
-     * The language the screen is drawn in, sent by it ([onLocaleChange]): it decides the first day of
-     * the week when the setting says "system", and the view model outlives a change of language.
+     * The phone's own locale, sent by the screen ([onSystemLocaleChange]): it decides the first day of
+     * the week when the setting says "system", and the view model outlives a change of it.
      */
-    private val appLocale = MutableStateFlow(Locale.getDefault())
+    private val systemLocale = MutableStateFlow(Locale.getDefault())
 
     /** Any day within the displayed week; the week start is derived from it + the first-day setting. */
     private val referenceDate = MutableStateFlow(LocalDate.now(zone))
 
-    private val firstDayOfWeekFlow = combine(settingsRepository.settings, appLocale) { settings, locale ->
+    private val firstDayOfWeekFlow = combine(settingsRepository.settings, systemLocale) { settings, locale ->
         settings.weekStart.toDayOfWeek(locale)
     }.distinctUntilChanged()
 
@@ -84,7 +84,7 @@ class WeekViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
         initialValue = buildWeek(
-            startOfWeek(LocalDate.now(zone), WeekFields.of(appLocale.value).firstDayOfWeek),
+            startOfWeek(LocalDate.now(zone), WeekFields.of(systemLocale.value).firstDayOfWeek),
             emptyList(),
             emptyMap(),
             zone,
@@ -95,9 +95,9 @@ class WeekViewModel @Inject constructor(
     fun onNextWeek() { referenceDate.value = referenceDate.value.plusWeeks(1) }
     fun onToday() { referenceDate.value = LocalDate.now(zone) }
 
-    /** The language the screen is drawn in — see [appLocale]. */
-    fun onLocaleChange(locale: Locale) {
-        appLocale.value = locale
+    /** The phone's own locale, which may have changed — see [systemLocale]. */
+    fun onSystemLocaleChange(locale: Locale) {
+        systemLocale.value = locale
     }
 
     private fun buildWeek(

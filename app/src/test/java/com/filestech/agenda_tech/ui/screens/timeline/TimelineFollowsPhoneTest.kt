@@ -25,8 +25,8 @@ import java.time.ZoneId
 import java.util.Locale
 
 /**
- * The week and day views follow the phone while they are open: its time zone after a journey, and the
- * app's language for the first day of the week. Both were read once, when the view model was made.
+ * The week and day views follow the phone while they are open: its time zone after a journey, and its
+ * own locale for the first day of the week. Both were read once, when the view model was made.
  */
 class TimelineFollowsPhoneTest {
 
@@ -47,17 +47,17 @@ class TimelineFollowsPhoneTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `the week starts on the day the screen's language starts it`() = runTest(dispatcher) {
-        // First day set to "system": Sunday in American English, Monday in German.
+    fun `the week starts on the day the phone's region starts it`() = runTest(dispatcher) {
+        // First day set to "system": Sunday in the United States, Monday in Germany.
         val settings = FakeSettingsRepository()
         val vm = WeekViewModel(occurrences, ObserveHolidaysUseCase(settings), calendarRepo, settings, deviceZone)
 
         vm.uiState.test {
-            vm.onLocaleChange(Locale.US)
+            vm.onSystemLocaleChange(Locale.US)
             testScheduler.advanceUntilIdle()
             assertThat(expectMostRecentItem().weekStart.dayOfWeek).isEqualTo(DayOfWeek.SUNDAY)
 
-            vm.onLocaleChange(Locale.GERMANY)
+            vm.onSystemLocaleChange(Locale.GERMANY)
             testScheduler.advanceUntilIdle()
             assertThat(expectMostRecentItem().weekStart.dayOfWeek).isEqualTo(DayOfWeek.MONDAY)
             cancelAndIgnoreRemainingEvents()
