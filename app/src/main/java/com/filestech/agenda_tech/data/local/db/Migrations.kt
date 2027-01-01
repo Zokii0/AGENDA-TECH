@@ -211,6 +211,22 @@ object Migrations {
         }
     }
 
+    /**
+     * v9 (2027-01): what the device import must not bring back. A new table, `removed_imports` (see
+     * `RemovedImportEntity`), empty at first: nothing recorded the deletions made before it, so those events
+     * come back once more at the next import. No existing row or column is touched.
+     */
+    private val MIGRATION_8_9 = object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS removed_imports (" +
+                    "calendar_id INTEGER NOT NULL, source_uid TEXT NOT NULL, " +
+                    "PRIMARY KEY(calendar_id, source_uid), " +
+                    "FOREIGN KEY(calendar_id) REFERENCES calendars(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+            )
+        }
+    }
+
     /** How many repaired zone names the trace keeps; the count itself is always recorded. */
     private const val MAX_TRACED_REPAIRS = 20
 
@@ -230,5 +246,6 @@ object Migrations {
         migration5to6(),
         MIGRATION_6_7,
         MIGRATION_7_8,
+        MIGRATION_8_9,
     )
 }

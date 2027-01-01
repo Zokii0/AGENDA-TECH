@@ -139,6 +139,10 @@ app removes the corresponding data from the device. Uninstalling deletes the enc
 (After a deletion, the event stays a while in the app's RAM — never in storage — so that "Undo" can
 bring it back; it is gone from there at the latest when the app is closed.)
 
+One identifier outlives an event imported from a device calendar: the one that calendar gave it, kept in the
+encrypted database so that the next import does not bring the event back. It holds no title, date or other
+content, and leaves with the imported calendar.
+
 ## Children
 
 The app collects no data and is suitable for all audiences.

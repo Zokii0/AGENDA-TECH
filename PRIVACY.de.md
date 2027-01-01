@@ -154,6 +154,11 @@ entfernt die entsprechenden Daten vom Gerät. Die Deinstallation löscht die ver
 Speicher —, damit „Rückgängig“ ihn wiederherstellen kann; spätestens beim Schließen der App ist er
 daraus verschwunden.)
 
+Eine Kennung überdauert einen Termin, der aus einem Gerätekalender importiert wurde: die, die dieser Kalender
+ihm gegeben hat. Sie bleibt in der verschlüsselten Datenbank, damit der nächste Import den Termin nicht
+zurückbringt. Sie enthält weder Titel noch Datum noch andere Inhalte und verschwindet mit dem importierten
+Kalender.
+
 ## Kinder
 
 Die App erhebt keine Daten und ist für alle Altersgruppen geeignet.

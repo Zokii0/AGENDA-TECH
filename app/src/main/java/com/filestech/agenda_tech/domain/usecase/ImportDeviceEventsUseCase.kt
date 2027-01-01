@@ -21,7 +21,9 @@ import javax.inject.Singleton
  *
  * **Idempotent**: each event carries the source's stable uid, so re-running the import updates the
  * same rows in place and adds newly-created events instead of duplicating everything — re-importing
- * is a safe refresh. It does not delete events removed at the source (no destructive two-way sync),
+ * is a safe refresh. What the user removed here stays removed: an event deleted or moved to another
+ * calendar is not added again, and an occurrence deleted or moved stays out of its series. It does not
+ * delete events removed at the source (no destructive two-way sync),
  * and VALARM reminders are out of scope (mirrors the `.ics` import).
  */
 @Singleton
@@ -162,8 +164,18 @@ class ImportDeviceEventsUseCase @Inject constructor(
                 // La signature est plurielle a cause du .ics, ou la RFC autorise le partage d'UID.
                 val existing = eventRepository.sourceUidGroups(targetCalendarId)
                     .mapValues { (_, ids) -> ids.first() }
+                val removed = eventRepository.removedImportUids(targetCalendarId)
                 var firstDatesOnly = 0
                 val mapped = deviceEvents.mapNotNull { de ->
+                    // Match the already-imported row by source uid, falling back to the local row-id
+                    // form: an event first imported before its account synced was stored under
+                    // `rowid:<id>`, and now carries a real `_SYNC_ID` — without this second key it
+                    // would be re-inserted as a duplicate (audit U1).
+                    val rowIdUid = DeviceEventMapper.rowIdUid(de.deviceId)
+                    val existingId = existing[de.uid] ?: existing[rowIdUid]
+                    // Under both forms too, or an event deleted before its account synced came back after.
+                    // Only when no row answers: a row that is here is refreshed, whatever was removed.
+                    if (existingId == null && (de.uid in removed || rowIdUid in removed)) return@mapNotNull null
                     val taken = DeviceEventMapper.map(de, targetCalendarId) ?: return@mapNotNull null
                     if (taken.firstDateOnly) firstDatesOnly++
                     val ev = taken.event
@@ -182,18 +194,13 @@ class ImportDeviceEventsUseCase @Inject constructor(
                     } else {
                         ev
                     }
-                    // Match the already-imported row by source uid, falling back to the local row-id
-                    // form: an event first imported before its account synced was stored under
-                    // `rowid:<id>`, and now carries a real `_SYNC_ID` — without this second key it
-                    // would be re-inserted as a duplicate (audit U1).
-                    val existingId = withEx.sourceUid?.let { existing[it] }
-                        ?: existing[DeviceEventMapper.rowIdUid(de.deviceId)]
-                    // The stored row is read only for a rule taken as its first date — rare — and the
-                    // answer is the .ics import's own (keepsStoredSeries): a series stays as it was.
-                    val stored = if (existingId != null && taken.firstDateOnly) eventRepository.getById(existingId) else null
+                    // The stored row is read only for an event that repeats at the source.
+                    val repeats = taken.firstDateOnly || rule != null
+                    val stored = if (existingId != null && repeats) eventRepository.getById(existingId) else null
                     when {
+                        // The .ics import's own answer (keepsStoredSeries): a series stays as it was.
                         stored != null && keepsStoredSeries(stored, taken.firstDateOnly) -> null
-                        existingId != null -> withEx.copy(id = existingId)
+                        existingId != null -> withEx.keepingExclusionsOf(stored).copy(id = existingId)
                         else -> withEx
                     }
                 }

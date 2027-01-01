@@ -107,5 +107,12 @@ interface EventRepository {
      */
     suspend fun sourceUidGroups(calendarId: Long): Map<String, List<Long>>
 
+    /**
+     * The source uids the device import must not bring back into [calendarId]: events it had imported there
+     * and the user has since deleted, or moved to another calendar. Recorded by [delete],
+     * [deleteSeriesAtomic] and [upsert]; lifted by undoing the deletion or moving the event back.
+     */
+    suspend fun removedImportUids(calendarId: Long): Set<String>
+
     suspend fun delete(id: Long)
 }
