@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -47,7 +50,23 @@ fun SwitchLine(
             checked = checked,
             onCheckedChange = null,
             enabled = enabled,
+            colors = appSwitchColors(),
             modifier = Modifier.minimumInteractiveComponentSize(),
         )
     }
 }
+
+/**
+ * The switch colours of the whole app.
+ *
+ * The Material defaults draw an unchecked switch's outline in `outline`, which in the dark palette
+ * (`0xFF30363D`) sits on the page (`0xFF0D1117`) at about 1.55:1: the off state all but disappears. WCAG
+ * 1.4.11 asks 3:1 for the parts of a control that show its state. The outline and the thumb of an
+ * unchecked switch take `onSurfaceVariant` instead (about 6:1 on the same page); a checked switch keeps
+ * the Material colours.
+ */
+@Composable
+fun appSwitchColors(): SwitchColors = SwitchDefaults.colors(
+    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    uncheckedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+)
