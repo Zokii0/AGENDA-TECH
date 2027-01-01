@@ -4,16 +4,19 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Color
 import android.os.Bundle
 import android.os.PowerManager
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -282,6 +285,22 @@ class MainActivity : FragmentActivity() {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
+            }
+
+            // `enableEdgeToEdge()` in onCreate picks the icon colour of the status and navigation bars
+            // from the PHONE's theme. With the app's theme set to something else (dark in the app, light
+            // on the phone, or the reverse) the clock and the notification icons came out dark on a dark
+            // screen, or light on a light one. Called again whenever the theme the app shows changes, so
+            // the bars follow what is on screen.
+            DisposableEffect(useDarkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { useDarkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        Color.argb(0xe6, 0xFF, 0xFF, 0xFF),
+                        Color.argb(0x80, 0x1b, 0x1b, 0x1b),
+                    ) { useDarkTheme },
+                )
+                onDispose {}
             }
 
             // LOCK-2 — keep FLAG_SECURE forced whenever the lock is active or unresolved, regardless
