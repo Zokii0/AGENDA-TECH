@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +57,7 @@ import com.filestech.agenda_tech.ui.util.AddFab
 import com.filestech.agenda_tech.ui.util.HolidayChip
 import com.filestech.agenda_tech.ui.util.HolidayDayShape
 import com.filestech.agenda_tech.ui.util.MoreEventsLabel
+import com.filestech.agenda_tech.ui.util.TodayButton
 import com.filestech.agenda_tech.ui.util.holidayColor
 import com.filestech.agenda_tech.ui.util.onHolidayColor
 import com.filestech.agenda_tech.ui.util.rememberAppLocale
@@ -94,7 +94,7 @@ fun WeekScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = viewModel::onToday) { Text(stringResource(R.string.month_today)) }
+                    TodayButton(onClick = viewModel::onToday)
                     IconButton(onClick = viewModel::onNextWeek) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.week_next))
                     }

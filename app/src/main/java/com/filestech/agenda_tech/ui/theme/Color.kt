@@ -84,7 +84,9 @@ internal val DarkPalette = darkColorScheme(
     onSurface = Color(0xFFC9D1D9),
     surfaceVariant = Color(0xFF21262D),
     onSurfaceVariant = Color(0xFF8B949E),
-    outline = Color(0xFF30363D),
+    // 4.1:1 on the canvas. GitHub's own border grey (0xFF30363D) stood at 1.55:1, and the outline is all
+    // that shows where a text field is: WCAG 1.4.11 asks 3:1.
+    outline = Color(0xFF6E7681),
     outlineVariant = Color(0xFF21262D),
     scrim = Color.Black,
 )

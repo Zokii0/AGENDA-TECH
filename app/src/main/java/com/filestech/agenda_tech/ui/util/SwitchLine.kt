@@ -59,11 +59,10 @@ fun SwitchLine(
 /**
  * The switch colours of the whole app.
  *
- * The Material defaults draw an unchecked switch's outline in `outline`, which in the dark palette
- * (`0xFF30363D`) sits on the page (`0xFF0D1117`) at about 1.55:1: the off state all but disappears. WCAG
- * 1.4.11 asks 3:1 for the parts of a control that show its state. The outline and the thumb of an
- * unchecked switch take `onSurfaceVariant` instead (about 6:1 on the same page); a checked switch keeps
- * the Material colours.
+ * The Material defaults draw an unchecked switch's outline and thumb in `outline`. They take
+ * `onSurfaceVariant` instead (about 6:1 on the dark page, 9:1 on the light one), so the off state reads at
+ * a glance; WCAG 1.4.11 asks 3:1 for the parts of a control that show its state. A checked switch keeps the
+ * Material colours.
  */
 @Composable
 fun appSwitchColors(): SwitchColors = SwitchDefaults.colors(

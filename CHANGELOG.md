@@ -5,6 +5,14 @@ versions selon [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Changed
+
+- **"Today" looks like a button** in the month, week and day views, instead of plain blue text between the
+  arrows (#111, suggested by Zokii0).
+- **Text fields are outlined visibly in the dark theme**: 4.1:1 against the page instead of 1.55:1, the cause
+  behind #108. The line between two weeks, in the month shown one row per day, takes the same grey.
+- The store listing says what the two widgets show: upcoming events, and today's date the size of an icon.
+
 ### Fixed
 
 - **An imported event deleted in the app no longer comes back at the next import** from the device calendar

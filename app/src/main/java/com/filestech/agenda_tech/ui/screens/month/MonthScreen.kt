@@ -103,6 +103,7 @@ import com.filestech.agenda_tech.ui.theme.BrandDanger
 import com.filestech.agenda_tech.ui.util.DatePickerModal
 import com.filestech.agenda_tech.ui.util.HolidayLine
 import com.filestech.agenda_tech.ui.util.LocalDeviceZone
+import com.filestech.agenda_tech.ui.util.TodayButton
 import com.filestech.agenda_tech.ui.util.lightLineColor
 import com.filestech.agenda_tech.ui.util.openMapLink
 import com.filestech.agenda_tech.ui.util.rememberAppLocale
@@ -419,10 +420,10 @@ private fun MonthScreenContent(
                         contentDescription = stringResource(R.string.month_previous),
                     )
                 }
-                TextButton(onClick = {
+                TodayButton(onClick = {
                     onToday()
                     requestScrollTo(LocalDate.now(zone))
-                }) { Text(stringResource(R.string.month_today)) }
+                })
                 IconButton(onClick = onNextMonth) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
