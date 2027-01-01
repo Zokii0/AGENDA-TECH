@@ -144,9 +144,9 @@ fun MonthScreen(
     val icsBusy by icsViewModel.busy.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // The first day of the week follows the phone's own locale (see MonthViewModel.appLocale), not the app's language.
+    // The first day of the week follows the phone's own locale (see MonthViewModel.systemLocale), not the app's language.
     val systemLocale = rememberSystemLocale()
-    LaunchedEffect(systemLocale) { viewModel.onLocaleChange(systemLocale) }
+    LaunchedEffect(systemLocale) { viewModel.onSystemLocaleChange(systemLocale) }
 
     val exportLauncher = rememberAppResultLauncher(
         ActivityResultContracts.CreateDocument("text/calendar"),

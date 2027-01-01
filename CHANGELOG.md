@@ -5,6 +5,15 @@ versions selon [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **"First day of week: Automatic" follows the phone's region**, not the app's language (#109, by Zokii0).
+  On a phone set to Serbian then English (US), Android hands the app the English it is translated into
+  first, and the week started on Sunday. The phone's own locale is now read from Android's locale service,
+  so a language chosen for the app alone (Android 13 and later) does not change the day either.
+- **Switches that are off are visible in the dark theme** (#108, by Zokii0): their outline stood at 1.55:1
+  against the page, where 3:1 is the minimum for a control; it is now 6.15:1.
+
 ## [1.6.0] — 2026-12-22
 
 Holidays by region, Polish, a widget sorted by day, and automatic backups that reach a cloud folder whole.

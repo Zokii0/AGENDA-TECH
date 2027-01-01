@@ -73,22 +73,21 @@ class MonthViewModel @Inject constructor(
     private val zone: ZoneId get() = deviceZone.zone.value
 
     /**
-     * The phone's own locale, which decides the first day of the week when the setting
-     * says "system". Sent by the screen ([onLocaleChange]) rather than read here once: the view model
-     * outlives a change of the app's language, and the grid kept the old language's first day — a
-     * German month starting on Sunday — while every label had already turned German.
+     * The phone's own locale, which decides the first day of the week when the setting says "system".
+     * Sent by the screen ([onSystemLocaleChange]) rather than read here once: the view model outlives a
+     * change of the phone's language or region, and the grid would keep the old one's first day.
      */
-    private val appLocale = MutableStateFlow(Locale.getDefault())
+    private val systemLocale = MutableStateFlow(Locale.getDefault())
 
     private val displayedMonth = MutableStateFlow(YearMonth.now(zone))
     private val selectedDate = MutableStateFlow(LocalDate.now(zone))
 
-    private val firstDayOfWeekFlow = combine(settingsRepository.settings, appLocale) { settings, locale ->
+    private val firstDayOfWeekFlow = combine(settingsRepository.settings, systemLocale) { settings, locale ->
         settings.weekStart.toDayOfWeek(locale)
     }.distinctUntilChanged()
 
     // Audit DATA-4 — only the settings this view actually uses, so unrelated toggles don't rebuild the grid.
-    private val monthSettingsFlow = combine(settingsRepository.settings, appLocale) { settings, locale ->
+    private val monthSettingsFlow = combine(settingsRepository.settings, systemLocale) { settings, locale ->
         settings.weekStart.toDayOfWeek(locale) to settings.showWeekNumbers
     }.distinctUntilChanged()
 
@@ -171,7 +170,7 @@ class MonthViewModel @Inject constructor(
             occurrences = emptyList(),
             holidays = emptyMap(),
             colorByCalendarId = emptyMap(),
-            firstDayOfWeek = WeekFields.of(appLocale.value).firstDayOfWeek,
+            firstDayOfWeek = WeekFields.of(systemLocale.value).firstDayOfWeek,
             showWeekNumbers = false,
             isLoading = true,
         ),
@@ -274,9 +273,9 @@ class MonthViewModel @Inject constructor(
         displayedMonth.value = month
     }
 
-    /** The language the screen is drawn in — see [appLocale]. */
-    fun onLocaleChange(locale: Locale) {
-        appLocale.value = locale
+    /** The phone's own locale, which may have changed — see [systemLocale]. */
+    fun onSystemLocaleChange(locale: Locale) {
+        systemLocale.value = locale
     }
 
     /** Remembered across launches: the button row and the pinch both land here. */
